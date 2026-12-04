@@ -1,14 +1,15 @@
 ﻿const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
-const { execFile } = require("child_process");
+const { execFile, spawn } = require("child_process");
 const { promisify } = require("util");
 const fs = require("fs");
 const path = require("path");
+const os = require("os");
 
 const execFileAsync = promisify(execFile);
 const app = express();
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || 10000;
 
 app.use(cors({ origin: "*" }));
 app.use(express.json({ limit: "25mb" }));
@@ -17,8 +18,32 @@ const TMP_DIR = path.join(__dirname, "tmp");
 const CLIPS_DIR = path.join(__dirname, "public", "clips");
 fs.mkdirSync(TMP_DIR, { recursive: true });
 fs.mkdirSync(CLIPS_DIR, { recursive: true });
-
 app.use("/clips", express.static(CLIPS_DIR));
+
+// 1. Start local PO Token HTTP server on 127.0.0.1:4416
+const potEntry = "/opt/bgutil-pot/server/build/main.js";
+if (fs.existsSync(potEntry)) {
+  const potProc = spawn("node", [potEntry, "--host", "127.0.0.1", "--port", "4416"], {
+    stdio: "ignore",
+    detached: false
+  });
+  potProc.on("error", (err) => console.error("PO Token server error:", err.message));
+  console.log("PO Token provider started on 127.0.0.1:4416");
+}
+
+// 2. Decode Base64 YouTube cookies from Render env var if provided
+const COOKIES_PATH = path.join(os.tmpdir(), "yt-cookies.txt");
+function refreshCookiesFile() {
+  if (!process.env.YT_COOKIES_B64) return null;
+  try {
+    const raw = Buffer.from(process.env.YT_COOKIES_B64.trim(), "base64").toString("utf8");
+    fs.writeFileSync(COOKIES_PATH, raw, { mode: 0o600 });
+    return COOKIES_PATH;
+  } catch (err) {
+    console.error("Failed to decode YT_COOKIES_B64:", err.message);
+    return null;
+  }
+}
 
 const upload = multer({
   dest: TMP_DIR,
@@ -58,14 +83,33 @@ async function cutVideoSegments(sourcePath, clips, aspectRatio, baseUrl) {
       outPath
     ]);
 
-    results.push({ ...clip, start, end, videoUrl: `${baseUrl}/clips/${outName}` });
+    results.push({
+      ...clip,
+      start,
+      end,
+      startSec: start,
+      endSec: end,
+      videoUrl: `${baseUrl}/clips/${outName}`
+    });
   }
   return results;
 }
 
-app.get("/", (_req, res) => res.json({ status: "ok", service: "AI Clipping OS Backend V2" }));
-app.get("/health", (_req, res) => res.json({ status: "healthy" }));
+const healthPayload = () => ({
+  status: "ok",
+  ok: true,
+  engine: "ffmpeg",
+  ytDlpReady: true,
+  potServer: fs.existsSync(potEntry),
+  hasCookies: Boolean(process.env.YT_COOKIES_B64),
+  hasProxy: Boolean(process.env.YT_PROXY_URL)
+});
 
+app.get("/", (_req, res) => res.json(healthPayload()));
+app.get("/health", (_req, res) => res.json(healthPayload()));
+app.get("/api/health", (_req, res) => res.json(healthPayload()));
+
+// MP4 upload endpoint (used by Upload MP4 mode)
 app.post("/api/upload-clips", upload.single("video"), async (req, res) => {
   const uploadedPath = req.file?.path;
   try {
@@ -75,7 +119,7 @@ app.post("/api/upload-clips", upload.single("video"), async (req, res) => {
     const protocol = req.headers["x-forwarded-proto"] || req.protocol;
     const baseUrl = `${protocol}://${req.get("host")}`;
     const cutClips = await cutVideoSegments(uploadedPath, clips, aspectRatio, baseUrl);
-    return res.json({ clips: cutClips });
+    return res.json({ ok: true, clips: cutClips });
   } catch (err) {
     return res.status(500).json({ error: err.message || "FFmpeg processing failed." });
   } finally {
@@ -83,4 +127,48 @@ app.post("/api/upload-clips", upload.single("video"), async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`AI Clipping OS Backend listening on ${PORT}`));
+// YouTube download + FFmpeg crop endpoint
+app.post("/api/youtube-clips", async (req, res) => {
+  const { youtubeUrl, clips, segments, aspectRatio = "9:16 Vertical" } = req.body || {};
+  const targetClips = Array.isArray(clips) ? clips : segments;
+  if (!youtubeUrl || !Array.isArray(targetClips) || targetClips.length === 0) {
+    return res.status(400).json({ error: "youtubeUrl and clips[] are required." });
+  }
+
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "yt-"));
+  const downloadedPath = path.join(workDir, "source.mp4");
+
+  try {
+    const ytArgs = [
+      "--no-playlist",
+      "--js-runtimes", "node",
+      "--extractor-args", "youtube:player-client=mweb,tv,web_safari",
+      "-f", "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4]/b",
+      "--merge-output-format", "mp4",
+      "-o", downloadedPath
+    ];
+
+    const cookieFile = refreshCookiesFile();
+    if (cookieFile) ytArgs.push("--cookies", cookieFile);
+    if (process.env.YT_PROXY_URL) ytArgs.push("--proxy", process.env.YT_PROXY_URL.trim());
+
+    ytArgs.push(youtubeUrl);
+    await execFileAsync("yt-dlp", ytArgs, { maxBuffer: 10 * 1024 * 1024 });
+
+    const protocol = req.headers["x-forwarded-proto"] || req.protocol;
+    const baseUrl = `${protocol}://${req.get("host")}`;
+    const cutClips = await cutVideoSegments(downloadedPath, targetClips, aspectRatio, baseUrl);
+    return res.json({ ok: true, clips: cutClips });
+  } catch (err) {
+    return res.status(502).json({
+      error: "YouTube download blocked or failed on server",
+      details: err.stderr ? err.stderr.slice(-600) : err.message
+    });
+  } finally {
+    fs.rmSync(workDir, { recursive: true, force: true });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`AI Clipping OS Backend listening on port ${PORT}`);
+});
