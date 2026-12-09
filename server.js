@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
 const { execFile, spawn } = require("child_process");
@@ -50,125 +50,101 @@ const upload = multer({
   limits: { fileSize: 500 * 1024 * 1024 }
 });
 
+// Helper: Validate if a file is a video based on magic bytes
+function isVideoFile(filePath) {
+  try {
+    const fd = fs.openSync(filePath, 'r');
+    const buffer = Buffer.alloc(12);
+    fs.readSync(fd, buffer, 0, 12, 0);
+    fs.closeSync(fd);
+
+    // MP4, MOV, M4V, 3GP, MJ2
+    if (buffer.slice(4, 8).toString() === 'ftyp') return true;
+    // AVI
+    if (buffer.slice(0, 4).toString() === 'RIFF' && buffer.slice(8, 12).toString() === 'AVI ') return true;
+    // MKV
+    if (buffer[0] === 0x1A && buffer[1] === 0x45 && buffer[2] === 0xDF && buffer[3] === 0xA3) return true;
+    // WebM
+    if (buffer[0] === 0x1A && buffer[1] === 0x45 && buffer[2] === 0xDF && buffer[3] === 0xA3) return true; // Same as MKV
+    // FLV
+    if (buffer.slice(0, 3).toString() === 'FLV') return true;
+    // WMV/ASF
+    if (buffer[0] === 0x30 && buffer[1] === 0x26 && buffer[2] === 0xB2 && buffer[3] === 0x75) return true;
+    // OGG
+    if (buffer.slice(0, 4).toString() === 'OggS') return true;
+
+    return false;
+  } catch (err) {
+    console.error("Error checking file type:", err.message);
+    return false;
+  }
+}
+
 function getCropFilter(aspectRatio = "9:16 Vertical") {
   if (aspectRatio.startsWith("9:16")) {
-    return "crop=min(iw\\,ih*9/16):ih,scale=720:1280:flags=lanczos";
+    return "crop=ih*9/16:ih";
+  } else if (aspectRatio.startsWith("16:9")) {
+    return "crop=ih*16/9:ih";
+  } else if (aspectRatio.startsWith("1:1")) {
+    return "crop=ih:ih";
   }
-  if (aspectRatio.startsWith("1:1")) {
-    return "crop=min(iw\\,ih):min(iw\\,ih),scale=720:720:flags=lanczos";
-  }
-  if (aspectRatio.startsWith("4:5")) {
-    return "crop=min(iw\\,ih*4/5):ih,scale=720:900:flags=lanczos";
-  }
-  return "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2";
+  return "crop=ih*9/16:ih";
 }
 
-async function cutVideoSegments(sourcePath, clips, aspectRatio, baseUrl) {
-  const vf = getCropFilter(aspectRatio);
-  const results = [];
+// Endpoint to validate file type before full processing
+app.post("/api/validate", upload.single("file"), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ valid: false, error: "No file uploaded" });
+  }
 
-  for (let i = 0; i < clips.length; i++) {
-    const clip = clips[i];
-    const start = Math.max(0, Number(clip.startSec ?? clip.start ?? 0));
-    const end = Math.max(start + 2, Number(clip.endSec ?? clip.end ?? start + 12));
-    const duration = Math.max(2, end - start);
-    const outName = `clip_${Date.now()}_${i}.mp4`;
-    const outPath = path.join(CLIPS_DIR, outName);
+  const filePath = req.file.path;
+  const isValid = isVideoFile(filePath);
 
-    await execFileAsync("ffmpeg", [
-      "-y", "-ss", String(start), "-i", sourcePath,
-      "-t", String(duration), "-vf", vf,
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-      "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
-      outPath
-    ]);
+  // Clean up temp file
+  fs.unlinkSync(filePath);
 
-    results.push({
-      ...clip,
-      start,
-      end,
-      startSec: start,
-      endSec: end,
-      videoUrl: `${baseUrl}/clips/${outName}`
+  if (!isValid) {
+    return res.json({
+      valid: false,
+      error: "Invalid file type. Please upload a valid video file (MP4, MOV, AVI, MKV, etc.)."
     });
   }
-  return results;
-}
 
-const healthPayload = () => ({
-  status: "ok",
-  ok: true,
-  engine: "ffmpeg",
-  ytDlpReady: true,
-  potServer: fs.existsSync(potEntry),
-  hasCookies: Boolean(process.env.YT_COOKIES_B64),
-  hasProxy: Boolean(process.env.YT_PROXY_URL)
+  res.json({ valid: true });
 });
 
-app.get("/", (_req, res) => res.json(healthPayload()));
-app.get("/health", (_req, res) => res.json(healthPayload()));
-app.get("/api/health", (_req, res) => res.json(healthPayload()));
-
-// MP4 upload endpoint (used by Upload MP4 mode)
-app.post("/api/upload-clips", upload.single("video"), async (req, res) => {
-  const uploadedPath = req.file?.path;
-  try {
-    if (!uploadedPath) return res.status(400).json({ error: "No video file received." });
-    const aspectRatio = req.body.aspectRatio || "9:16 Vertical";
-    const clips = JSON.parse(req.body.clips || "[]");
-    const protocol = req.headers["x-forwarded-proto"] || req.protocol;
-    const baseUrl = `${protocol}://${req.get("host")}`;
-    const cutClips = await cutVideoSegments(uploadedPath, clips, aspectRatio, baseUrl);
-    return res.json({ ok: true, clips: cutClips });
-  } catch (err) {
-    return res.status(500).json({ error: err.message || "FFmpeg processing failed." });
-  } finally {
-    if (uploadedPath && fs.existsSync(uploadedPath)) fs.unlink(uploadedPath, () => {});
-  }
-});
-
-// YouTube download + FFmpeg crop endpoint
-app.post("/api/youtube-clips", async (req, res) => {
-  const { youtubeUrl, clips, segments, aspectRatio = "9:16 Vertical" } = req.body || {};
-  const targetClips = Array.isArray(clips) ? clips : segments;
-  if (!youtubeUrl || !Array.isArray(targetClips) || targetClips.length === 0) {
-    return res.status(400).json({ error: "youtubeUrl and clips[] are required." });
+app.post("/api/process", upload.single("file"), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "No file uploaded" });
   }
 
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "yt-"));
-  const downloadedPath = path.join(workDir, "source.mp4");
+  const filePath = req.file.path;
+  const aspectRatio = req.body.aspectRatio || "9:16 Vertical";
+  const outputName = `clip_${Date.now()}.mp4`;
+  const outputPath = path.join(CLIPS_DIR, outputName);
 
-  try {
-    const ytArgs = [
-      "--no-playlist",
-      "--js-runtimes", "node",
-      "--extractor-args", "youtube:player-client=mweb,tv,web_safari",
-      "-f", "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4]/b",
-      "--merge-output-format", "mp4",
-      "-o", downloadedPath
-    ];
-
-    const cookieFile = refreshCookiesFile();
-    if (cookieFile) ytArgs.push("--cookies", cookieFile);
-    if (process.env.YT_PROXY_URL) ytArgs.push("--proxy", process.env.YT_PROXY_URL.trim());
-
-    ytArgs.push(youtubeUrl);
-    await execFileAsync("yt-dlp", ytArgs, { maxBuffer: 10 * 1024 * 1024 });
-
-    const protocol = req.headers["x-forwarded-proto"] || req.protocol;
-    const baseUrl = `${protocol}://${req.get("host")}`;
-    const cutClips = await cutVideoSegments(downloadedPath, targetClips, aspectRatio, baseUrl);
-    return res.json({ ok: true, clips: cutClips });
-  } catch (err) {
-    return res.status(502).json({
-      error: "YouTube download blocked or failed on server",
-      details: err.stderr ? err.stderr.slice(-600) : err.message
+  // Validate file type
+  if (!isVideoFile(filePath)) {
+    fs.unlinkSync(filePath);
+    return res.status(400).json({
+      error: "Unable to process the uploaded clip. The provided file appears to be a base64 encoded image or a series of images, not a video file. Please upload a valid video file in a supported format such as MP4, AVI, or MOV."
     });
-  } finally {
-    fs.rmSync(workDir, { recursive: true, force: true });
+  }
+
+  const cropFilter = getCropFilter(aspectRatio);
+  const cmd = `ffmpeg -i "${filePath}" -vf "${cropFilter},scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2" -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k "${outputPath}"`;
+
+  try {
+    await execFileAsync("sh", ["-c", cmd]);
+    fs.unlinkSync(filePath);
+    res.json({ success: true, url: `/clips/${outputName}` });
+  } catch (err) {
+    console.error("FFmpeg error:", err.message);
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    res.status(500).json({ error: "Failed to process video. Please try again." });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`AI Clipping OS Backend listening on port ${PORT}`);
+  console.log(`AI Clipping OS backend running on port ${PORT}`);
 });
