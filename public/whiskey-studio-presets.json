@@ -1,23 +1,36 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "updated": "2024-05-20T12:00:00Z",
   "presets": [
     {
-      "id": "sub-bass-pattern-interrupt",
-      "name": "Sub-Bass Pattern Interrupt Hook",
-      "trend": "Sub-Bass Pattern Interrupt Hook",
-      "description": "Cinematic Sub-Bass Drop + Tape Stop (Trigger riser at 0:01.8, cut to hard silence on punchline)",
+      "id": "glitch-loop-reality-break",
+      "name": "Glitch-Loop Reality Break",
+      "trend": "The 'Glitch-Loop' Reality Break",
       "sfx": {
-        "name": "Cinematic Sub-Bass Drop + Tape Stop",
-        "source": "https://pixabay.com/sound-effects/search/Cinematic%20Sub-Bass%20Drop%20%2B%20Tape%20Stop/",
-        "triggerTime": 1.8,
-        "action": "riser_to_hard_silence",
-        "description": "Trigger riser at 0:01.8, cut to hard silence on punchline"
+        "description": "Digital Bit-Crushed Stutter with Sub-Bass Rumble",
+        "duration": "0.5s to 1.2s",
+        "sync": "synchronized with the visual freeze-frame",
+        "assetSearch": "https://pixabay.com/sound-effects/search/Digital%20Bit-Crushed%20Stutter%20with%20Sub-Bass%20Rumble/"
       },
-      "memeFormat": "POV: You thought it was a normal day, but then the algorithm got you",
-      "storylineHook": "",
-      "tags": ["sub-bass", "pattern-interrupt", "cinematic", "tape-stop", "viral"],
-      "createdAt": "2024-01-01T00:00:00Z",
-      "updatedAt": "2024-01-01T00:00:00Z"
+      "memeFormat": {
+        "type": "split-screen",
+        "layout": "Expectation vs. Digital Error",
+        "overlay": "pixelated"
+      },
+      "storylineHook": "You think you're just scrolling, but the screen freezes and glitches, revealing a hidden layer of reality that only you can see. The loop resets, but now you know the secret code to break the simulation.",
+      "visuals": {
+        "freezeFrame": true,
+        "glitchEffect": true,
+        "hiddenLayerReveal": true,
+        "loopReset": true
+      },
+      "captions": {
+        "primary": "You think you're just scrolling...",
+        "secondary": "But the screen freezes and glitches",
+        "tertiary": "Revealing a hidden layer of reality",
+        "cta": "Now you know the secret code to break the simulation"
+      },
+      "hashtag": "#GlitchLoop #RealityBreak #DigitalError #SimulationBreak"
     }
   ]
 }
