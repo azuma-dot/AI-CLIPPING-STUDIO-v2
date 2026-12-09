@@ -1,15 +1,37 @@
 {
+  "version": "2.0.0",
+  "lastUpdated": "2026-02-10T12:00:00Z",
   "presets": [
     {
-      "name": "Uncomfortable Zoom Micro-Expression Trap",
-      "trend": "Uncomfortable Zoom",
+      "id": "micro-drama-wifi-hero",
+      "name": "Micro-Drama: Wi-Fi Hero",
+      "trend": "Micro-Drama",
       "sfx": {
-        "title": "High-Fidelity Vinyl Stop & Low-End Sub-Bass Thud",
-        "url": "https://pixabay.com/sound-effects/search/High-Fidelity%20Vinyl%20Stop%20%26%20Low-End%20Sub-Bass%20Thud/",
-        "description": "High-Fidelity Vinyl Stop & Low-End Sub-Bass Thud (0.0s hard cut on the peak of the facial distortion, followed by 0.5s of absolute digital silence before the sub-bass thud resolves the tension)"
+        "name": "Cinematic Sub-Bass Drop (2026)",
+        "duration": "0:00-0:02",
+        "sourceUrl": "https://pixabay.com/sound-effects/search/Cinematic%20Sub-Bass%20Drop%20%282026%29/",
+        "triggerPoint": "on-connect-success"
       },
-      "memeFormat": "Split-screen: Top half is a hyper-realistic, slightly uncanny close-up of a person maintaining perfect eye contact while their expression subtly 'glitches' into confusion; Bottom half is a deadpan text overlay: 'When you realize the camera was on the whole time'",
-      "storylineHook": "Start with an intense, unbroken stare directly into the lens that feels invasive and personal. At the 1.5s mark, the subject's face freezes in a micro-expression of pure realization, triggering the hard cut and silence to force the viewer to lean in for the resolution."
+      "memeFormat": {
+        "type": "split-screen",
+        "layout": "expectation-vs-reality",
+        "textOverlay": true,
+        "expectationText": "10-Minute Outage: Despair",
+        "realityText": "Connected: Instant Hero"
+      },
+      "storylineHook": "When the Wi-Fi finally connects after a 10-minute outage, you feel like a hero. The moment you click 'Connect' and the screen flashes, the cinematic sub-bass drop hits.",
+      "visualStyle": {
+        "background": "#0A0A0D",
+        "accentColor": "#D4FF00",
+        "fontFamily": "Anton, Impact, sans-serif",
+        "transitionEffect": "flash-white",
+        "durationMs": 2000
+      },
+      "metadata": {
+        "category": "viral-trend",
+        "tags": ["micro-drama", "wifi", "cinematic", "sfx", "2026"],
+        "active": true
+      }
     }
   ]
 }
