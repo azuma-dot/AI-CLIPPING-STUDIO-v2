@@ -1,37 +1,13 @@
-{
-  "version": "2.0.0",
-  "lastUpdated": "2026-02-10T12:00:00Z",
-  "presets": [
-    {
-      "id": "micro-drama-wifi-hero",
-      "name": "Micro-Drama: Wi-Fi Hero",
-      "trend": "Micro-Drama",
-      "sfx": {
-        "name": "Cinematic Sub-Bass Drop (2026)",
-        "duration": "0:00-0:02",
-        "sourceUrl": "https://pixabay.com/sound-effects/search/Cinematic%20Sub-Bass%20Drop%20%282026%29/",
-        "triggerPoint": "on-connect-success"
-      },
-      "memeFormat": {
-        "type": "split-screen",
-        "layout": "expectation-vs-reality",
-        "textOverlay": true,
-        "expectationText": "10-Minute Outage: Despair",
-        "realityText": "Connected: Instant Hero"
-      },
-      "storylineHook": "When the Wi-Fi finally connects after a 10-minute outage, you feel like a hero. The moment you click 'Connect' and the screen flashes, the cinematic sub-bass drop hits.",
-      "visualStyle": {
-        "background": "#0A0A0D",
-        "accentColor": "#D4FF00",
-        "fontFamily": "Anton, Impact, sans-serif",
-        "transitionEffect": "flash-white",
-        "durationMs": 2000
-      },
-      "metadata": {
-        "category": "viral-trend",
-        "tags": ["micro-drama", "wifi", "cinematic", "sfx", "2026"],
-        "active": true
-      }
-    }
-  ]
-}
+[  {
+    "name": "Shutter Flip",
+    "trend": "Shutter Flip",
+    "sfx": {
+      "title": "Crisp Camera Shutter Riser",
+      "preHook": "-0.2s",
+      "description": "Riser into hard silence cut"
+    },
+    "assetSearch": "https://pixabay.com/sound-effects/search/Crisp%20Camera%20Shutter%20Riser/",
+    "memeFormat": "Split-screen with a subtle caption overlay 'When you think it\'s normal' vs 'When it\'s actually a prank'",
+    "storylineHook": "I thought I was watching a simple cooking tutorial, but the next second the kitchen turned into a circus. Stay for the 3-second reveal that will blow your mind."
+  }
+]
