@@ -56,269 +56,113 @@
       overflow-y: auto;
     }
 
-    .page-section::-webkit-scrollbar { width: 6px; }
-    .page-section::-webkit-scrollbar-track { background: #0A0A0D; }
-    .page-section::-webkit-scrollbar-thumb { background: #262936; border-radius: 3px; }
-
-    .upload-zone {
-      width: 100%;
-      max-width: 600px;
-      border: 2px dashed var(--border-subtle);
-      border-radius: 16px;
-      padding: 3rem 2rem;
-      text-align: center;
-      transition: all var(--dur) var(--ease);
+    .upload-card {
       background: var(--bg-card);
-      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
     }
 
-    .upload-zone:hover {
-      border-color: var(--neon-lime);
-      background: rgba(212, 255, 0, 0.05);
-    }
-
-    .upload-zone.dragover {
-      border-color: var(--neon-lime);
-      background: rgba(212, 255, 0, 0.1);
-      transform: scale(1.02);
-    }
-
-    .upload-icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 1.5rem;
-      background: var(--pill-violet);
-      border: 1px solid var(--pill-violet-border);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .upload-icon svg {
-      width: 32px;
-      height: 32px;
-      stroke: var(--neon-lime);
-    }
-
-    .upload-title {
+    h1 {
       font-family: var(--font-display);
       font-size: 2rem;
-      margin-bottom: 0.5rem;
-      letter-spacing: 1px;
+      text-align: center;
+      margin-bottom: 1rem;
+      color: var(--neon-lime);
     }
 
-    .upload-subtitle {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 1.5rem;
+    input[type="file"] {
+      display: block;
+      margin: 1rem 0;
     }
 
-    .btn-primary {
-      background: var(--neon-lime);
-      color: #000;
+    button {
+      background: var(--neon-magenta);
+      color: var(--bg-obsidian);
       border: none;
-      padding: 1rem 2rem;
-      font-family: var(--font-ui);
-      font-weight: 700;
-      font-size: 1rem;
-      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background var(--dur) var(--ease);
     }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(212, 255, 0, 0.3);
+    button:hover {
+      background: var(--neon-cyan);
     }
 
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
+    .preview {
+      margin-top: 1rem;
+      max-width: 100%;
+      max-height: 300px;
+      border: 2px solid var(--border-lime);
     }
 
-    .error-message {
-      background: rgba(255, 42, 133, 0.1);
-      border: 1px solid var(--neon-magenta);
-      color: var(--neon-magenta);
-      padding: 1rem;
-      border-radius: 8px;
-      margin-top: 1.5rem;
-      font-size: 0.9rem;
-      display: none;
-    }
-
-    .error-message.show {
-      display: block;
-      animation: shake 0.5s ease-in-out;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
-    }
-
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border: 3px solid rgba(0,0,0,0.2);
-      border-top-color: #000;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      display: inline-block;
-      vertical-align: middle;
-      margin-right: 8px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .video-preview {
-      width: 100%;
-      max-width: 600px;
-      margin-top: 2rem;
-      display: none;
-    }
-
-    .video-preview.show {
-      display: block;
-    }
-
-    .video-preview video {
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
+    .error {
+      color: #ff6b6b;
+      margin-top: 0.5rem;
     }
   </style>
 </head>
 <body>
-  <div class="page-section">
-    <div class="upload-zone" id="uploadZone">
-      <div class="upload-icon">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-        </svg>
-      </div>
-      <h2 class="upload-title">Upload Your Clip</h2>
-      <p class="upload-subtitle">MP4, MOV, AVI, MKV — Max 500MB</p>
-      <input type="file" id="fileInput" accept="video/*" hidden />
-      <button class="btn-primary" id="uploadBtn">Select Video</button>
-      <div class="error-message" id="errorMsg"></div>
+  <section class="page-section">
+    <div class="upload-card">
+      <h1>Upload Your Clip</h1>
+      <form id="uploadForm">
+        <input type="file" id="fileInput" name="clip" accept="video/*" required />
+        <button type="submit">Upload</button>
+        <div class="error" id="errorMsg"></div>
+      </form>
+      <video id="preview" class="preview" controls hidden></video>
     </div>
-
-    <div class="video-preview" id="videoPreview">
-      <video id="previewVideo" controls></video>
-    </div>
-  </div>
+  </section>
 
   <script>
-    const uploadZone = document.getElementById('uploadZone');
+    const form = document.getElementById('uploadForm');
     const fileInput = document.getElementById('fileInput');
-    const uploadBtn = document.getElementById('uploadBtn');
     const errorMsg = document.getElementById('errorMsg');
-    const videoPreview = document.getElementById('videoPreview');
-    const previewVideo = document.getElementById('previewVideo');
+    const preview = document.getElementById('preview');
 
-    // Client-side validation
-    function validateFile(file) {
-      const validTypes = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/x-matroska', 'video/webm'];
-      const validExtensions = ['.mp4', '.mov', '.avi', '.mkv', '.webm'];
-      
-      const ext = '.' + file.name.split('.').pop().toLowerCase();
-      if (!validTypes.includes(file.type) && !validExtensions.includes(ext)) {
-        return false;
-      }
-      return true;
-    }
-
-    function showError(message) {
-      errorMsg.textContent = message;
-      errorMsg.classList.add('show');
-      setTimeout(() => errorMsg.classList.remove('show'), 5000);
-    }
-
-    uploadZone.addEventListener('click', () => fileInput.click());
-    uploadBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      fileInput.click();
-    });
-
-    fileInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      if (!validateFile(file)) {
-        showError('Invalid file type. Please upload a video file (MP4, MOV, AVI, MKV, WebM).');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      preview.hidden = true;
+      const file = fileInput.files[0];
+      if (!file) {
+        errorMsg.textContent = 'Please select a video file.';
         return;
       }
 
-      // Show preview
-      const url = URL.createObjectURL(file);
-      previewVideo.src = url;
-      videoPreview.classList.add('show');
-      uploadZone.style.display = 'none';
-
-      // Process file
-      uploadBtn.disabled = true;
-      uploadBtn.innerHTML = '<span class="spinner"></span>Processing...';
+      // Basic client‑side validation
+      if (!file.type.startsWith('video/')) {
+        errorMsg.textContent = 'Selected file is not a video.';
+        return;
+      }
 
       const formData = new FormData();
-      formData.append('file', file);
-      formData.append('aspectRatio', '9:16 Vertical');
+      formData.append('clip', file);
 
       try {
-        const res = await fetch('/api/process', {
+        const resp = await fetch('/upload', {
           method: 'POST',
-          body: formData
+          body: formData,
         });
-        const data = await res.json();
 
-        if (!res.ok) {
-          throw new Error(data.error || 'Failed to process video');
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          throw new Error(data.error || 'Upload failed');
         }
 
-        // Success - update preview with processed video
-        previewVideo.src = data.url;
-        uploadBtn.innerHTML = 'Upload Another';
-        uploadBtn.disabled = false;
-        
-        // Show upload zone again to allow new upload
-        setTimeout(() => {
-          uploadZone.style.display = 'block';
-          videoPreview.classList.remove('show');
-          fileInput.value = '';
-        }, 3000);
-
+        // Show preview of the uploaded clip
+        preview.src = data.url;
+        preview.hidden = false;
       } catch (err) {
-        showError(err.message);
-        uploadBtn.innerHTML = 'Select Video';
-        uploadBtn.disabled = false;
-        videoPreview.classList.remove('show');
-        uploadZone.style.display = 'block';
-      }
-    });
-
-    // Drag and drop
-    uploadZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      uploadZone.classList.add('dragover');
-    });
-
-    uploadZone.addEventListener('dragleave', () => {
-      uploadZone.classList.remove('dragover');
-    });
-
-    uploadZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      uploadZone.classList.remove('dragover');
-      const file = e.dataTransfer.files[0];
-      if (file) {
-        fileInput.files = e.dataTransfer.files;
-        fileInput.dispatchEvent(new Event('change'));
+        console.error(err);
+        errorMsg.textContent = err.message;
       }
     });
   </script>
