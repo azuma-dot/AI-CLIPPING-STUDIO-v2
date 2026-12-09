@@ -1,13 +1,54 @@
-[  {
-    "name": "Shutter Flip",
-    "trend": "Shutter Flip",
-    "sfx": {
-      "title": "Crisp Camera Shutter Riser",
-      "preHook": "-0.2s",
-      "description": "Riser into hard silence cut"
-    },
-    "assetSearch": "https://pixabay.com/sound-effects/search/Crisp%20Camera%20Shutter%20Riser/",
-    "memeFormat": "Split-screen with a subtle caption overlay 'When you think it\'s normal' vs 'When it\'s actually a prank'",
-    "storylineHook": "I thought I was watching a simple cooking tutorial, but the next second the kitchen turned into a circus. Stay for the 3-second reveal that will blow your mind."
-  }
-]
+{
+  "version": "2.0.0",
+  "updated_at": "2024-05-20T12:00:00Z",
+  "presets": [
+    {
+      "id": "tiktok-sound-swap-coffee-rap",
+      "name": "TikTok Sound Swap Challenge",
+      "trend": "TikTok Sound Swap Challenge",
+      "sfx": {
+        "name": "Cinematic Sub-Bass Drop",
+        "description": "-0.2s pre-hook cinematic sub-bass drop into silence cut",
+        "asset_search_url": "https://pixabay.com/sound-effects/search/Cinematic%20Sub-Bass%20Drop/",
+        "timing": {
+          "pre_hook_offset": -0.2,
+          "silence_cut": true
+        }
+      },
+      "meme_format": {
+        "type": "split-screen-reaction",
+        "left_panel": "When you realize...",
+        "right_panel": "When you don't"
+      },
+      "storyline": {
+        "hook": "You think your morning coffee is normal, but the AI voiceover turns it into a rap. The twist? It knows your secrets.",
+        "narrative": "Start with a calm morning coffee scene. At the 0.2s mark, the cinematic sub-bass drop hits, cutting to silence. The AI voiceover begins rapping about the user's coffee habits, revealing 'secrets' in a humorous, exaggerated tone. Split-screen shows the user's realization on the left and their initial ignorance on the right."
+      },
+      "visual_style": {
+        "background": "#0A0A0D",
+        "accent_color": "#D4FF00",
+        "font_display": "Anton",
+        "font_ui": "Plus Jakarta Sans",
+        "transition": "cubic-bezier(0.77, 0, 0.175, 1)"
+      },
+      "audio_config": {
+        "voiceover": "AI Rap Voice",
+        "background_music": "Cinematic Sub-Bass Drop",
+        "volume_balance": {
+          "voiceover": 0.9,
+          "background": 0.4
+        }
+      },
+      "export_settings": {
+        "resolution": "1080x1920",
+        "fps": 30,
+        "format": "mp4",
+        "codec": "h264"
+      },
+      "tags": ["tiktok", "sound-swap", "ai-voiceover", "rap", "coffee", "meme", "viral"],
+      "status": "active",
+      "created_at": "2024-05-20T12:00:00Z",
+      "author": "WHISKEY"
+    }
+  ]
+}
