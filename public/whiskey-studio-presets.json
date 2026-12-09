@@ -1,13 +1,15 @@
 {
   "presets": [
     {
-      "id": "algorithm-understands-you",
-      "name": "POV: The Algorithm Finally Understands You",
-      "trend": "POV: The Algorithm Finally Understands You",
-      "sfx": "cinematic sub-bass drop with crisp camera shutter riser (-0.2s pre-hook riser into hard silence cut on first frame)",
-      "assetSearch": "https://pixabay.com/sound-effects/search/cinematic%20sub-bass%20drop%20with%20crisp%20camera%20shutter%20riser/",
-      "memeFormat": "deadpan lowercase caption over freeze-frame, then zoom-punch reaction",
-      "storylineHook": "Open on a hyper-specific micro-moment viewers instantly recognize, then reveal the twist before they can scroll. The caption makes them feel personally called out, not entertained."
+      "name": "Uncomfortable Zoom Micro-Expression Trap",
+      "trend": "Uncomfortable Zoom",
+      "sfx": {
+        "title": "High-Fidelity Vinyl Stop & Low-End Sub-Bass Thud",
+        "url": "https://pixabay.com/sound-effects/search/High-Fidelity%20Vinyl%20Stop%20%26%20Low-End%20Sub-Bass%20Thud/",
+        "description": "High-Fidelity Vinyl Stop & Low-End Sub-Bass Thud (0.0s hard cut on the peak of the facial distortion, followed by 0.5s of absolute digital silence before the sub-bass thud resolves the tension)"
+      },
+      "memeFormat": "Split-screen: Top half is a hyper-realistic, slightly uncanny close-up of a person maintaining perfect eye contact while their expression subtly 'glitches' into confusion; Bottom half is a deadpan text overlay: 'When you realize the camera was on the whole time'",
+      "storylineHook": "Start with an intense, unbroken stare directly into the lens that feels invasive and personal. At the 1.5s mark, the subject's face freezes in a micro-expression of pure realization, triggering the hard cut and silence to force the viewer to lean in for the resolution."
     }
   ]
 }
