@@ -1,1 +1,13 @@
-{"presets":[{"id":"ai-mirror-selfie","name":"AI Mirror Selfie","trend":"AI Mirror Selfie","sfx":{"description":"Cinematic Sub-Bass Drop (-0.3s pre-hook riser (ascending metallic whoosh) \u2192 0.0s hard silence cut \u2192 0.5s sub-bass impact)","assetSearch":"https://pixabay.com/sound-effects/search/Cinematic%20Sub-Bass%20Drop/"},"memeFormat":{"type":"split-screen","left":"surreal AI-generated selfie","right":"deadpan 'Me vs. My Reflection' caption with record-scratch cut"},"storylineHook":"An AI generates a hyper-realistic but surreal version of the user's selfie, creating an uncanny valley double-take when the sub-bass drops and the screen glitches to black. The silence cut forces viewers to rewatch, questioning reality vs. algorithm."}]}
+{
+  "presets": [
+    {
+      "id": "algorithm-understands-you",
+      "name": "POV: The Algorithm Finally Understands You",
+      "trend": "POV: The Algorithm Finally Understands You",
+      "sfx": "cinematic sub-bass drop with crisp camera shutter riser (-0.2s pre-hook riser into hard silence cut on first frame)",
+      "assetSearch": "https://pixabay.com/sound-effects/search/cinematic%20sub-bass%20drop%20with%20crisp%20camera%20shutter%20riser/",
+      "memeFormat": "deadpan lowercase caption over freeze-frame, then zoom-punch reaction",
+      "storylineHook": "Open on a hyper-specific micro-moment viewers instantly recognize, then reveal the twist before they can scroll. The caption makes them feel personally called out, not entertained."
+    }
+  ]
+}
